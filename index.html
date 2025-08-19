@@ -3,19 +3,25 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sistema de Estacionamento</title>
+    <title>Paquímetro de Estacionamento</title>
     <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-    <div class="container">
-        <h1>Estacionamento</h1>
-        <p>Insira o valor para calcular o tempo de estacionamento:</p>
+    <main class="container">
+        <h1>⏱️ Paquímetro de Estacionamento</h1>
+        <p>Informe o valor pago e veja o tempo correspondente:</p>
 
-        <input type="number" id="valor" placeholder="Digite o valor (R$)" step="0.01">
-        <button id="calcular">Calcular</button>
+        <label for="valor">
+            <small>1,00 • 1,75 • 3,00</small>
+        </label>
+        <input id="valor" inputmode="decimal" placeholder="Ex.: 1,75">
 
-        <div class="resultado" id="resultado"></div>
-    </div>
+        <button id="btnCalcular">Calcular</button>
+
+        <p id="resultado"></p>
+        
+
+    </main>
 
     <script src="script.js"></script>
 </body>

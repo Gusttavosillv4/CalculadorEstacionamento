@@ -1,55 +1,59 @@
-class Estacionamento {
-    constructor(valor) {
-        this.valor = parseFloat(valor);
-        this.tabelaPrecos = {
-            1.00: 30,   // R$1,00 = 30 minutos
-            2.00: 60,   // R$2,00 = 1 hora
-            3.00: 90,   // R$3,00 = 1h30
-            5.00: 120   // R$5,00 = 2 horas
-        };
-    }
+// Tabela oficial do paquímetro
+const TARIFAS = [
+  { valor: 1.00, minutos: 30 },
+  { valor: 1.75, minutos: 60 },
+  { valor: 3.00, minutos: 120, max: true }
+];
 
-    calcularTempo() {
-        if (this.valor < 1.0) {
-            return { mensagem: "Valor insuficiente!", tempo: 0, troco: 0 };
-        }
-
-        let tempo = 0;
-        let troco = 0;
-
-        // Procura o maior valor compatível na tabela
-        const valoresPossiveis = Object.keys(this.tabelaPrecos).map(Number).sort((a, b) => b - a);
-
-        for (let preco of valoresPossiveis) {
-            if (this.valor >= preco) {
-                tempo = this.tabelaPrecos[preco];
-                troco = this.valor - preco;
-                break;
-            }
-        }
-
-        return { mensagem: "Tempo calculado com sucesso!", tempo, troco };
-    }
+// Converte string "1,75" -> 1.75
+function parseValorBRL(str) {
+  if (typeof str !== 'string') return NaN;
+  const limpo = str.trim()
+    .replace(/\s/g, '')
+    .replace(/^R\$\s*/i, '')
+    .replace(/\./g, '')   // remove separador de milhar
+    .replace(',', '.');   // vírgula decimal -> ponto
+  return Number(limpo);
 }
 
-// Conexão com interface
-document.getElementById("calcular").addEventListener("click", () => {
-    const valorInput = document.getElementById("valor").value;
-    const estacionamento = new Estacionamento(valorInput);
+// Retorna {minutos, mensagem} ou erro
+function calcularTempoPorValor(inputValor) {
+  const valor = typeof inputValor === 'number' ? inputValor : parseValorBRL(inputValor);
 
-    const resultado = estacionamento.calcularTempo();
+  if (!isFinite(valor) || valor <= 0) {
+    return { erro: 'Informe um valor válido em reais (ex.: 1,00 | 1,75 | 3,00).' };
+  }
 
-    let mensagemFinal = "";
+  if (valor > 3.00) {
+    const max = TARIFAS.find(t => t.max);
+    return {
+      minutos: max.minutos,
+      mensagem: 'Valor acima do permitido. Tempo ajustado ao máximo (120 minutos).'
+    };
+  }
 
-    if (resultado.tempo === 0) {
-        mensagemFinal = `<span style="color:red">${resultado.mensagem}</span>`;
-    } else {
-        mensagemFinal = `
-            ${resultado.mensagem}<br>
-            Tempo: <strong>${resultado.tempo} minutos</strong><br>
-            Troco: <strong>R$${resultado.troco.toFixed(2)}</strong>
-        `;
-    }
+  const encontrado = TARIFAS.find(t => Math.abs(t.valor - valor) < 0.001);
+  if (!encontrado) {
+    return { erro: 'Valor não disponível. Utilize R$ 1,00, R$ 1,75 ou R$ 3,00.' };
+  }
 
-    document.getElementById("resultado").innerHTML = mensagemFinal;
+  return { minutos: encontrado.minutos };
+}
+
+// Eventos
+const entrada = document.querySelector('#valor');
+const saida   = document.querySelector('#resultado');
+const botao   = document.querySelector('#btnCalcular');
+
+botao.addEventListener('click', () => {
+  const res = calcularTempoPorValor(entrada.value);
+  if (res.erro) {
+    saida.textContent = res.erro;
+    saida.className = 'erro';
+  } else {
+    saida.textContent = `Tempo: ${res.minutos} minutos${res.mensagem ? ' — ' + res.mensagem : ''}`;
+    saida.className = 'ok';
+  }
 });
+
+
